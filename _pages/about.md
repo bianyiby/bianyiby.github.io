@@ -19,7 +19,7 @@ redirect_from:
 # 👏🏻 Welcome to my homepage!
 I am currently a Postdoctoral Fellow at the School of Cryptology, University of Chinese Academy of Sciences (<a href="https://people.ucas.edu.cn/~bianyi" target="_blank" rel="noopener noreferrer">UCAS</a>). I received my Ph.D. degree from UCAS under the supervision of Prof. <a href="https://people.ucas.ac.cn/~0006150" target="_blank" rel="noopener noreferrer">Jiwu Jing (荆继武) </a>, CACR Fellow. I have also had the privilege of working with Assoc. Prof. <a href="https://zhengfangyu.github.io/" target="_blank" rel="noopener noreferrer"> Fangyu Zheng (郑昉昱) </a> and collaborating with Prof. <a href="https://people.ucas.ac.cn/~0006707" target="_blank" rel="noopener noreferrer">Yuewu Wang (王跃武) </a> and Prof.  <a href="https://people.ucas.edu.cn/~sunsiwei" target="_blank" rel="noopener noreferrer">Siwei Sun (孙思维) </a>.
 
-My research interests broadly lie broadly in cryptography and security, with a particular focus on applied cryptography, privacy-preserving computation, and high-performance computing.
+My research interests broadly lie in cryptography and security, with a particular focus on applied cryptography, privacy-preserving computation, and high-performance computing.
 
 
 <!-- # 🔥 News
@@ -28,6 +28,7 @@ My research interests broadly lie broadly in cryptography and security, with a p
 
 ## 🔥 News
 <div class="news-list" markdown="1">
+- *2026.12*: &nbsp;🎉 A paper accepted by USENIX Security 2027. Congratulations to Kai Sun!
 - *2026.10*: &nbsp;🎉 A paper accepted by IEEE TIFS.
 - *2026.09*: &nbsp;🎉 A paper accepted by ICPADS 2026. Congratulations to Xuegang Yang!
 - *2025.07*: &nbsp;🎉 A paper accepted by ACM CCS 2025.
