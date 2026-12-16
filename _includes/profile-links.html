@@ -1,0 +1,16 @@
+{% if include.mobile %}
+  {% assign icon_style = 'width:20px;height:20px;vertical-align:middle;' %}
+{% else %}
+  {% assign icon_style = 'width:16px;height:16px;vertical-align:-3px;' %}
+{% endif %}
+{% if profile.email %}
+  {% unless include.mobile %}<li>{% endunless %}
+  <a href="mailto:{{ profile.email | escape }}" data-email="{{ profile.email | escape }}" onclick="copyEmail(event,this.dataset.email)" title="Email" style="outline:none;"><img src="{{ '/assets/img/icons/gmail.svg' | relative_url }}" alt="Email" style="{{ icon_style }}">{% unless include.mobile %} Email{% endunless %}</a>
+  {% unless include.mobile %}</li>{% endunless %}
+{% endif %}
+{% for pair in profile.links %}
+  {% assign link = pair[1] %}
+  {% unless include.mobile %}<li>{% endunless %}
+  <a href="{{ link.url | escape }}" target="_blank" rel="noopener noreferrer" title="{{ link.label | escape }}"><img src="{{ link.icon | prepend: '/assets/img/icons/' | relative_url | escape }}" alt="{{ link.label | escape }}" style="{{ icon_style }}">{% unless include.mobile %} {{ link.label | escape }}{% endunless %}</a>
+  {% unless include.mobile %}</li>{% endunless %}
+{% endfor %}

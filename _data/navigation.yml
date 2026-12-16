@@ -1,22 +1,36 @@
-# main links links
+# 顺序同时决定导航和首页栏目顺序。首页栏目使用固定的 url，改标题不会改变已有链接。
 main:
-  - title: "About Me"
+  - title: About Me
     url: "/"
+    component: about
+    heading: 👏🏻 Welcome to my homepage!
 
-  - title: "News"
+  - title: News
     url: "/#-news"
+    component: news
+    icon: 🔥
 
-  - title: "Highlights"
+  - title: Highlights
     url: "/#-highlights"
+    component: highlights
+    icon: ✨
+    intro: The full list is available on
 
-  - title: "Educations"
+  - title: Educations
     url: "/#-educations"
+    component: education
+    icon: 🎓
 
-  - title: "Fundings and Projects"
+  - title: Fundings and Projects
     url: "/#-fundings-and-projects"
+    component: fundings
+    icon: 💻
 
-  - title: "Publications"
+  - title: Publications
     url: "/publications/"
 
-  - title: "Students"
+  - title: Students
     url: "/#students"
+    component: students
+    icon: 👥
+    intro: I co-supervise the following students.

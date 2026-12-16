@@ -8,6 +8,6 @@
     {% unless entry.bibtex_show == 'false' %}<a class="pub-btn pub-bib-btn" role="button">Bib</a>{% endunless %}
   </div>
   <div class="pub-content hidden"></div>
-  {% if entry.abstract %}<div class="pub-abstract-data hidden">{{ entry.abstract }}</div>{% endif %}
+  {% if entry.abstract %}<div class="pub-abstract-data hidden">{{ entry.abstract | escape_once }}</div>{% endif %}
   {% unless entry.bibtex_show == 'false' %}<div class="pub-bibtex-data hidden"><pre>{{ entry.bibtex | publication_bibtex | escape }}</pre></div>{% endunless %}
 </div>

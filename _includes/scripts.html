@@ -1,13 +1,5 @@
 <script src="{{ '/assets/js/main.min.js' | relative_url }}"></script>
 
-<script>
-  if (window.location.hash && (window.location.pathname === '/' || window.location.pathname === '')) {
-    setTimeout(function() {
-      history.replaceState(null, '', window.location.pathname);
-    }, 1);
-  }
-</script>
-
 {% include analytics.html %}
 
 <script>
@@ -133,9 +125,10 @@
       });
       backToTop.addEventListener('click', function() {
         window.scrollTo({ top: 0, behavior: 'smooth' });
-        var navItems = document.querySelectorAll('.visible-links .masthead__menu-item');
-        navItems.forEach(function(i) { i.classList.remove('active'); });
-        if (navItems[0]) navItems[0].classList.add('active');
+        if (window.location.pathname === {{ '/' | relative_url | jsonify }}) {
+          history.replaceState(null, '', window.location.pathname + window.location.search);
+          window.dispatchEvent(new Event('hashchange'));
+        }
         clearTimeout(idleTimer);
         backToTop.classList.remove('idle');
         idleTimer = setTimeout(function() {
@@ -189,6 +182,8 @@
 
 <script>
   function copyEmail(e, email) {
+    if (!navigator.clipboard) return;
+    e.preventDefault();
     navigator.clipboard.writeText(email).then(function() {
       var tooltip = document.createElement('div');
       tooltip.className = 'copy-tooltip';
@@ -197,6 +192,6 @@
       tooltip.style.top = (e.clientY - 8) + 'px';
       document.body.appendChild(tooltip);
       setTimeout(function() { tooltip.remove(); }, 1000);
-    });
+    }).catch(function() { window.location.href = 'mailto:' + email; });
   }
 </script>

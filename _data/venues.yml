@@ -1,12 +1,33 @@
+# match 为导入时匹配刊会全称的关键词，不影响页面展示。
 CCS:
   ccf: A
+  match:
+  - Conference on Computer and Communications Security
 TIFS:
   ccf: A
+  match:
+  - Transactions on Information Forensics and Security
+  - IEEE Trans. Inf. Forensics Secur.
 TC:
   ccf: A
+  match:
+  - Transactions on Computers
+  - IEEE Trans. Computers
+  - IEEE Trans. Comput.
 ICPP:
   ccf: B
+  match:
+  - International Conference on Parallel Processing
 TCHES:
   ccf: B
+  match:
+  - Transactions on Cryptographic Hardware and Embedded Systems
+  - IACR Trans. Cryptogr. Hardw. Embed. Syst.
 ICPADS:
   ccf: C
+  match:
+  - International Conference on Parallel and Distributed Systems
+Usenix Security:
+  ccf: A
+  match:
+  - Usenix Security

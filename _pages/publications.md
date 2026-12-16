@@ -1,14 +1,16 @@
 ---
 permalink: /publications/
 title: Full Publications
+icon: 📝
+legend: "* represents corresponding author"
 author_profile: true
 ---
 
 <span class="anchor" id="publications"></span>
 
-# 📝 Full Publications
+# {{ page.icon }} {{ page.title }}
 
-<p class="publication-legend">* represents corresponding author</p>
+<p class="publication-legend">{{ page.legend | escape }}</p>
 
 <div class="publications publications-list">
 {% bibliography --template bib_pub --group_by none %}

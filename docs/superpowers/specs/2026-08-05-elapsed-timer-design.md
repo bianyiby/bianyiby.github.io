@@ -9,7 +9,7 @@ Add a standalone static timer at `/elapsed/` that can be embedded in Obsidian an
 Example:
 
 ```text
-/elapsed/?date=2026-01-05T20:00:00&title=TIFS投稿已经&display=both&units=ymdhms&theme=light&color=blue
+/elapsed/?date=2030-01-01T00:00:00&title=新年&display=both&units=ymdhms&theme=light&color=blue
 ```
 
 - `date`: required local date-time in `YYYY-MM-DDTHH:mm:ss` form.

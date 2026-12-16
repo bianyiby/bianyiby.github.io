@@ -1,0 +1,31 @@
+# 按列表顺序显示。月份请保留引号。
+- date: "2026.12"
+  icon: 🎉
+  text: "A paper accepted by USENIX Security 2027. Congratulations to Kai Sun!"
+- date: "2026.10"
+  icon: 🎉
+  text: "A paper accepted by IEEE TIFS."
+- date: "2026.09"
+  icon: 🎉
+  text: "A paper accepted by ICPADS 2026. Congratulations to Xuegang Yang!"
+- date: "2025.07"
+  icon: 🎉
+  text: "A paper accepted by ACM CCS 2025."
+- date: "2025.02"
+  icon: 🎉
+  text: "A paper accepted by IEEE TC."
+- date: "2025.01"
+  icon: 🏛️
+  text: "Started postdoctoral fellowship at UCAS."
+- date: "2025.01"
+  icon: 🎓
+  text: "Received Ph.D. degree from UCAS."
+- date: "2024.08"
+  icon: 🎉
+  text: "A paper accepted by IEEE ICPADS 2024."
+- date: "2024.01"
+  icon: 🎉
+  text: "A paper accepted by CHES 2024."
+- date: "2023.06"
+  icon: 🎉
+  text: "A paper accepted by ACM ICPP 2023."

@@ -1,0 +1,7 @@
+<div class="news-list">
+  <ul>
+  {% for item in site.data.news %}
+    <li><em>{{ item.date | escape }}</em>: &nbsp;{% if item.icon %}{{ item.icon | escape }} {% endif %}{{ item.text | markdownify | remove: '<p>' | remove: '</p>' | strip }}</li>
+  {% endfor %}
+  </ul>
+</div>

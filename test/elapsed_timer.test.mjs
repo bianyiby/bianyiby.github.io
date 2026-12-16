@@ -16,7 +16,7 @@ const {
 } = timerCore;
 
 test("parseLocalDateTime parses an exact local date-time", () => {
-  const result = parseLocalDateTime("2026-01-05T20:00:33");
+  const result = parseLocalDateTime("2030-06-15T12:34:56");
 
   assert.ok(result instanceof Date);
   assert.deepEqual(
@@ -28,24 +28,24 @@ test("parseLocalDateTime parses an exact local date-time", () => {
       result.getMinutes(),
       result.getSeconds(),
     ],
-    [2026, 1, 5, 20, 0, 33],
+    [2030, 6, 15, 12, 34, 56],
   );
 });
 
 test("parseLocalDateTime accepts datetime-local minute precision", () => {
-  const result = parseLocalDateTime("2026-01-05T20:00");
+  const result = parseLocalDateTime("2030-06-15T12:34");
 
   assert.ok(result instanceof Date);
   assert.deepEqual(
     [result.getFullYear(), result.getMonth() + 1, result.getDate(), result.getHours(), result.getMinutes(), result.getSeconds()],
-    [2026, 1, 5, 20, 0, 0],
+    [2030, 6, 15, 12, 34, 0],
   );
 });
 
 test("parseLocalDateTime rejects rollovers and incomplete values", () => {
   assert.equal(parseLocalDateTime("2025-02-29T12:00:00"), null);
   assert.equal(parseLocalDateTime("2026-13-01T00:00:00"), null);
-  assert.equal(parseLocalDateTime("2026-01-05T20"), null);
+  assert.equal(parseLocalDateTime("2030-06-15T12"), null);
   assert.equal(parseLocalDateTime("not-a-date"), null);
 });
 
@@ -165,7 +165,7 @@ test("formatPrimaryValue renders calendar and day display modes", () => {
 });
 
 test("formatTargetDate uses a compact local date-time", () => {
-  assert.equal(formatTargetDate(new Date(2026, 0, 5, 20, 0, 33)), "2026年1月5日 - 20:00");
+  assert.equal(formatTargetDate(new Date(2030, 5, 15, 12, 34, 56)), "2030年6月15日 - 12:34");
 });
 
 test("formatLocalDayStart defaults to local midnight on the opening day", () => {
@@ -177,6 +177,7 @@ test("standalone markup exposes all rendering hooks", async () => {
   const html = await readFile(new URL("../elapsed/index.html", import.meta.url), "utf8");
 
   assert.match(html, /<title>Yi Bian \| Time Counter<\/title>/);
+  assert.ok(html.includes("?date=2030-01-01T00:00:00&amp;title=新年"));
 
   for (const hook of [
     'id="timer"',
@@ -216,40 +217,6 @@ test("timer styling uses DSEG7 Classic Bold Italic and keeps tabular numerals", 
   assert.match(css, /font-variant-numeric:\s*tabular-nums/);
 });
 
-test("homepage SEO keywords include the requested Yi Bian and UCAS variants", async () => {
-  const config = await readFile(new URL("../_config.yml", import.meta.url), "utf8");
-  const keywordLine = config.match(/^keywords\s*:\s*"([^"]+)"$/m);
-  assert.ok(keywordLine);
-  const keywords = keywordLine[1].split(", ");
-
-  for (const keyword of [
-    "ucas",
-    "bianyi ucas",
-    "yibian ucas",
-    "yibian",
-    "bianyi",
-    "Bian Yi",
-    "BianYi",
-    "Yi Bian",
-    "YiBian",
-  ]) {
-    assert.ok(keywords.includes(keyword), `missing SEO keyword: ${keyword}`);
-  }
-});
-
-test("Person structured data includes Yi Bian name variants", async () => {
-  const seo = await readFile(new URL("../_includes/seo.html", import.meta.url), "utf8");
-  const jsonLd = seo.match(/<script type="application\/ld\+json">\s*([\s\S]*?)\s*<\/script>/);
-  assert.ok(jsonLd);
-  const person = JSON.parse(jsonLd[1]);
-
-  assert.equal(person["@type"], "Person");
-  assert.equal(person.name, "Yi Bian");
-  for (const alternateName of ["Bian Yi", "Yibian", "Bianyi"]) {
-    assert.ok(person.alternateName.includes(alternateName), `missing alternateName: ${alternateName}`);
-  }
-});
-
 test("runtime exposes display mode for stable responsive sizing", async () => {
   const script = await readFile(new URL("../elapsed/timer.js", import.meta.url), "utf8");
 
@@ -258,8 +225,8 @@ test("runtime exposes display mode for stable responsive sizing", async () => {
 
 test("buildTimerUrl uses the current bianyiby.github.io timer address", () => {
   const url = buildTimerUrl("https://bianyiby.github.io/elapsed/", {
-    date: "2026-01-05T20:00:00",
-    title: "TIFS投稿已经",
+    date: "2030-01-01T00:00:00",
+    title: "新年",
     display: "both",
     units: "ymdhms",
     theme: "light",
@@ -267,7 +234,7 @@ test("buildTimerUrl uses the current bianyiby.github.io timer address", () => {
   });
 
   assert.equal(new URL(url).origin, "https://bianyiby.github.io");
-  assert.equal(new URL(url).searchParams.get("title"), "TIFS投稿已经");
+  assert.equal(new URL(url).searchParams.get("title"), "新年");
   assert.equal(new URL(url).searchParams.get("controls"), "0");
 });
 

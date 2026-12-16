@@ -5,7 +5,7 @@
         <button><div class="navicon"></div></button>
         <ul class="visible-links">
           {% for link in site.data.navigation.main %}
-            <li class="masthead__menu-item"><a href="{{ domain }}{{ link.url }}">{{ link.title }}</a></li>
+            <li class="masthead__menu-item"><a href="{{ link.url | relative_url | escape }}">{{ link.title | escape }}</a></li>
           {% endfor %}
         </ul>
         <ul class="hidden-links hidden"></ul>
@@ -34,103 +34,53 @@
   (function() {
     var items = document.querySelectorAll('.visible-links .masthead__menu-item a');
 
-    function getActivePath() {
-      var path = window.location.pathname;
-      if (path.length > 1 && path.charAt(path.length - 1) === '/') path = path.slice(0, -1);
-      return path;
+    function normalize(path) {
+      return path.replace(/\/$/, '');
     }
+    var current = normalize(window.location.pathname);
+    var home = normalize({{ '/' | relative_url | jsonify }});
 
     function highlightActive() {
-      items.forEach(function(i) { i.parentElement.classList.remove('active'); });
-
-      var path = getActivePath();
-      var hash = window.location.hash;
-
-      if (path === '' || path === '/') {
-        if (hash) {
-          items.forEach(function(item) {
-            var href = item.getAttribute('href') || '';
-            if (href.indexOf(hash) !== -1) {
-              item.parentElement.classList.add('active');
-            }
-          });
-        } else {
-          var firstItem = items[0];
-          if (firstItem) firstItem.parentElement.classList.add('active');
-        }
-        return;
-      }
-
       items.forEach(function(item) {
-        var href = item.getAttribute('href');
-        if (!href) return;
-        var linkPath = href.split('#')[0];
-        if (linkPath.length > 1 && linkPath.charAt(linkPath.length - 1) === '/') linkPath = linkPath.slice(0, -1);
-        if (linkPath === path) {
-          item.parentElement.classList.add('active');
-        }
+        var active = normalize(item.pathname) === current &&
+          (current !== home || item.hash === window.location.hash);
+        item.parentElement.classList.toggle('active', active);
       });
+    }
+
+    function scrollToSection(hash, behavior) {
+      var target = document.getElementById(hash.slice(1));
+      if (!target) return;
+      target.style.transition = 'none';
+      target.classList.add('visible');
+      var top = window.scrollY + target.getBoundingClientRect().top;
+      window.scrollTo({ top: top - document.querySelector('.masthead').offsetHeight - 10, behavior: behavior });
+      requestAnimationFrame(function() { target.style.transition = ''; });
     }
 
     highlightActive();
-
     items.forEach(function(item) {
       item.addEventListener('click', function(e) {
-        // Close hamburger menu if this link is inside hidden-links
-        var hiddenParent = item.closest('.hidden-links');
-        if (hiddenParent) {
-          hiddenParent.classList.add('hidden');
-          var navBtn = document.querySelector('.greedy-nav button');
-          if (navBtn) { navBtn.classList.remove('close'); }
-        }
-        var href = item.getAttribute('href') || '';
-        var path = window.location.pathname;
-        if ((href === '/' || href === '') && (path === '/' || path === '')) {
-          e.preventDefault();
-          e.stopImmediatePropagation();
-          items.forEach(function(i) { i.parentElement.classList.remove('active'); });
-          item.parentElement.classList.add('active');
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        } else if (href.indexOf('#') !== -1) {
-          var hashIndex = href.indexOf('#');
-          var linkPath = href.substring(0, hashIndex);
-          var hash = href.substring(hashIndex);
-          var samePage = (linkPath === '' || linkPath === path || linkPath + '/' === path);
-          if (samePage) {
-            e.preventDefault();
-            e.stopImmediatePropagation();
-            items.forEach(function(i) { i.parentElement.classList.remove('active'); });
-            item.parentElement.classList.add('active');
-            var target = document.querySelector(hash);
-            if (target) {
-              target.style.transition = 'none';
-              target.classList.add('visible');
-              var rect = target.getBoundingClientRect();
-              var navHeight = document.querySelector('.masthead').offsetHeight;
-              window.scrollTo({ top: window.pageYOffset + rect.top - navHeight - 10, behavior: 'smooth' });
-              setTimeout(function() { target.style.transition = ''; }, 100);
-            }
-          }
-        }
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        if (current !== home || normalize(item.pathname) !== current) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        document.querySelector('.hidden-links').classList.add('hidden');
+        document.querySelector('.greedy-nav button').classList.remove('close');
+        history.replaceState(null, '', window.location.pathname + window.location.search + item.hash);
+        highlightActive();
+        if (item.hash) scrollToSection(item.hash, 'smooth');
+        else window.scrollTo({ top: 0, behavior: 'smooth' });
       }, true);
     });
 
-    // On homepage load, scroll to hash if present
-    var currentHash = window.location.hash;
-    if (currentHash && (path === '/' || path === '')) {
-      window.addEventListener('load', function() {
-        var target = document.querySelector(currentHash);
-        if (target) {
-          target.style.transition = 'none';
-          target.classList.add('visible');
-          setTimeout(function() {
-            var rect = target.getBoundingClientRect();
-            var navHeight = document.querySelector('.masthead').offsetHeight;
-            window.scrollTo({ top: window.pageYOffset + rect.top - navHeight - 10 });
-            target.style.transition = '';
-          }, 300);
-        }
-      });
+    if (current === home) {
+      function followHash() {
+        highlightActive();
+        if (window.location.hash) scrollToSection(window.location.hash, 'auto');
+      }
+      window.addEventListener('hashchange', followHash);
+      if (window.location.hash) window.addEventListener('load', followHash);
     }
 
     // Close hamburger when clicking a hidden link

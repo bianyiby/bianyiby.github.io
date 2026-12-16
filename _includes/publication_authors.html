@@ -1,4 +1,4 @@
-{%- assign authors = include.entry.bibtex | publication_authors: site.publication_author -%}
+{%- assign authors = include.entry.bibtex | publication_authors: site.data.profile.name -%}
 <span class="publication-authors">
 {%- for author in authors -%}
   <span class="publication-author">{%- if author.self -%}<u><strong class="publication-self">{{ author.name | escape }}</strong></u>{%- else -%}{{ author.name | escape }}{%- endif -%}{%- if author.corresponding -%}<sup class="publication-corresponding" title="Corresponding author" aria-label="Corresponding author">*</sup>{%- endif -%}</span>

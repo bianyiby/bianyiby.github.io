@@ -6,14 +6,10 @@
 # `jekyll serve`. If you change this file, please restart the server process.
 
 # Site Settings
-title                    : "Yi Bian (边毅)"
-description              : "Focusing on applied cryptography and privacy-preserving computation."
-seo_description          : "Yi Bian (边毅) - Postdoctoral Fellow at UCAS. Research on applied cryptography, lattice-based cryptography, privacy-preserving computation, post-quantum cryptography, side-channel analysis, and hardware security."
-keywords                : "Yi Bian, YiBian, Bian Yi, BianYi, 边毅, bianyi, bian yi, yibian, bianyi ucas, yibian ucas, ucas, UCAS, applied cryptography, lattice cryptography, privacy-preserving computation, post-quantum cryptography, side-channel analysis, hardware security, postdoctoral fellow, https://people.ucas.edu.cn/~bianyi"
+# Personal details and page titles come from _data/profile.yml.
 repository               : "bianyiby/bianyiby.github.io"
 url                      : "https://bianyiby.github.io"
 baseurl                  : ""
-google_scholar_stats_use_cdn : true
 
 # google analytics
 google_analytics_id      : "G-QZTP9PHCFJ"  # get google_analytics_id from https://analytics.google.com/analytics/
@@ -23,46 +19,6 @@ google_site_verification : "hvTvsMWTIKabBGXzscb9jCmFoufyO6lw3eMZfcV1ovg"
 bing_site_verification   : "1F8BA83DC2621E1F46FF9F0839EAA9E1"
 baidu_site_verification  :  # get baidu_site_verification from https://ziyuan.baidu.com/login/index?u=/site/index
 
-# Site Author
-author:
-  name             : "Yi Bian (边毅)"
-  avatar           : "/images/yibian_20240121_square.jpg"
-  bio              : "Postdoctoral Fellow in UCAS"
-  location         : "Beijing, China"
-  employer         :
-  pubmed           : 
-  googlescholar    : "https://scholar.google.com/citations?hl=zh-CN&user=GiwxKKcAAAAJ"
-  email            : "bianyi@ucas.ac.cn"
-  researchgate     :  # e.g., "https://www.researchgate.net/profile/yourprofile"
-  uri              :
-  bitbucket        :
-  codepen          :
-  dribbble         :
-  flickr           :
-  facebook         :
-  foursquare       :
-  github           :
-  google_plus      :
-  keybase          :
-  instagram        :
-  impactstory      : # e.g., "https://profiles.impactstory.org/u/xxxx-xxxx-xxxx-xxxx"
-  lastfm           :
-  linkedin         : # e.g., "linkedin username"
-  dblp             : https://dblp.org/pid/133/2197-1.html
-  orcid            : https://orcid.org/0009-0008-4308-3084
-  pinterest        :
-  soundcloud       :
-  stackoverflow    : # http://stackoverflow.com/users/123456/username
-  steam            :
-  tumblr           :
-  twitter          : 
-  vine             :
-  weibo            :
-  xing             :
-  youtube          :
-  wikipedia        :
-
-
 # Reading Files
 include:
   - .htaccess
@@ -70,6 +26,11 @@ include:
   - files
 exclude:
   - test
+  - scripts
+  - README.md
+  - run_server.sh
+  - docker-compose.yml
+  - Dockerfile
   - docs
   - google_scholar_crawler
   - "*.sublime-project"
@@ -159,13 +120,8 @@ whitelist:
   - jekyll/scholar
 
 
-# Exact author identity used for highlighting in all publication lists.
-publication_author: "Yi Bian"
-
 # Jekyll Scholar
 scholar:
-  last_name: [Bian]
-  first_name: [Yi, Y.]
   style: _csl/ieee-tran.csl
   locale: en
   source: /_bibliography/
@@ -181,11 +137,3 @@ scholar:
   group_order: descending
   sort_by: year
   order: descending
-
-
-# HTML Compression
-# - http://jch.penibelst.de/
-compress_html:
-  clippings: all
-  ignore:
-    envs: development

@@ -1,0 +1,6 @@
+{% for item in site.data.education %}
+<div style="display:flex;align-items:center;margin-bottom:10px;">
+  {% if item.logo %}<img src="{{ item.logo | prepend: '/images/' | relative_url | escape }}" width="60" alt="{{ item.institution | escape }} logo" style="margin-right:15px;flex-shrink:0;background:#fff;border-radius:8px;padding:4px;box-shadow:0 4px 12px rgba(0,0,0,0.25);">{% endif %}
+  <div><em>{{ item.start | escape }} - {{ item.end | default: 'Present' | escape }}</em>, {{ item.institution | escape }}<br><span style="color:#7a828a;">{{ item.degree | escape }}</span></div>
+</div>
+{% endfor %}

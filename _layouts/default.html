@@ -1,5 +1,4 @@
 ---
-layout: compress
 ---
 
 <!doctype html>
@@ -40,7 +39,7 @@ layout: compress
 
     <footer class="page__footer">
       <div class="page__footer-copyright" style="text-align: center;">
-        <p>&copy; {{ site.time | date: '%Y' }} {{ site.title }}. All rights reserved.</p>
+        <p>&copy; {{ site.time | date: '%Y' }} {{ site.title | escape }}. All rights reserved.</p>
       </div>
     </footer>
 

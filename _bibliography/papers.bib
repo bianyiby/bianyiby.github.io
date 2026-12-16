@@ -10,14 +10,13 @@
                  Jiwu Jing},
   title       = {F-STORM: Spinning {NTT}-unfriendly Lattices on Tensor Cores via Negacyclic Tensorization},
   journal     = {{IEEE} Transactions on Information Forensics and Security},
-  year={2026},
-  volume={21},
-  number={},
-  pages={10151-10166},
-  doi={10.1109/TIFS.2026.3750740}}
+  year        = {2026},
+  volume      = {21},
+  pages       = {10151--10166},
+  doi         = {10.1109/TIFS.2026.3750740},
   selected    = {false},
   corresponding_author = {Fangyu Zheng},
-  abstract    = {NTT-unfriendly lattice-based cryptography, particularly schemes utilizing power-of-two moduli like Saber, is increasingly favored for its flexibility in parameter selection and implementation-friendly modular arithmetic. However, the incompatibility with efficient Number Theoretic Transform (NTT) imposes a substantial computational overhead. Consequently, these schemes are typically restricted to asymptotically slower algorithms, creating a significant performance gap compared to NTT-based counterparts on general-purpose hardware. In this paper, we propose to bridge this gap by leveraging a structured mathematical transformation method to map key cryptographic operators onto AI accelerators. We introduce (Folding-Scanning-Transforming-Opposing-and-Result-Merging) primitives, a novel mathematical framework that maps the negacyclic convolution of polynomial rings directly onto the matrix multiply-accumulate units of NVIDIA Tensor Cores. Unlike prior approaches that rely on costly domain conversions to auxiliary NTT-friendly rings, provides native acceleration for power-of-two moduli, preserving the original design philosophy of the cryptographic schemes. We provide a comprehensive microarchitectural analysis of the mapping strategy and a full implementation of the Saber KEM. Experimental results under the Saber () parameter set demonstrate that our -based approach achieves encapsulation throughput speedup over the official C baseline using RTX 5080, and over the SOTA GPU implementation on the same RTX 3060 Ti. For Saber (), our RTX 5080 implementation achieves and throughput speedups over the official C implementation for MatVecMul and InnerProd, respectively. This demonstrates that NTT-unfriendly schemes can achieve superior performance without compromising their algebraic flexibility.}
+  abstract    = {NTT-unfriendly lattice-based cryptography, particularly schemes utilizing power-of-two moduli like Saber, is increasingly favored for its flexibility in parameter selection and implementation-friendly modular arithmetic. However, the incompatibility with efficient Number Theoretic Transform (NTT) imposes a substantial computational overhead. Consequently, these schemes are typically restricted to asymptotically slower algorithms, creating a significant performance gap compared to NTT-based counterparts on general-purpose hardware. In this paper, we propose to bridge this gap by leveraging a structured mathematical transformation method to map key cryptographic operators onto AI accelerators. We introduce F-STORM (Folding-Scanning-Transforming-Opposing-and-Result-Merging) primitives, a novel mathematical framework that maps the negacyclic convolution of polynomial rings directly onto the matrix multiply-accumulate units of NVIDIA Tensor Cores. Unlike prior approaches that rely on costly domain conversions to auxiliary NTT-friendly rings, F-STORM provides native acceleration for power-of-two moduli, preserving the original design philosophy of the cryptographic schemes. We provide a comprehensive microarchitectural analysis of the mapping strategy and a full implementation of the Saber KEM. Experimental results under the Saber (L=3) parameter set demonstrate that our F-STORM-based approach achieves 248.25× encapsulation throughput speedup over the official C baseline using RTX 5080, and 5.90× over the SOTA GPU implementation on the same RTX 3060 Ti. For Saber (L=3), our RTX 5080 implementation achieves 1083.45× and 961.33× throughput speedups over the official C implementation for MatVecMul and InnerProd, respectively. This demonstrates that NTT-unfriendly schemes can achieve superior performance without compromising their algebraic flexibility.}
 }
 @inproceedings{yang2026asyncfpe,
   abbr        = {ICPADS},
@@ -149,4 +148,15 @@
   selected    = {true},
   corresponding_author = {Fangyu Zheng},
   abstract    = {The proliferation of IoT and 5G technologies has led to an explosion of data traffic that data centers must handle while ensuring secure transmission via SSL/TLS. The high volume of cryptographic operations required imposes performance bottlenecks. The GPU-based cryptographic accelerator is one of the competitive solutions. However, significant structural differences with practical applications confine their capacities to specific domains, such as offline cryptanalysis, undermining their potential for real-world cryptographic acceleration. This paper investigates the feasibility of using GPUs as cryptographic accelerators for concurrent data secure transmission scenarios like SSL/TLS. Specifically, we propose AsyncGBP, a framework that integrates the original OpenSSL software stack with the heterogeneous GPU-based accelerator. To enhance user-friendliness and take full advantage of GPUs' SIMT execution model, AsyncGBP features an OpenSSL-compatible asynchronous design, which seamlessly converts cryptographic requests from synchronous to asynchronous mode, efficiently aggregates numerous requests, and rationally schedules GPU for computation. We also provide a fine-grained GPU-based cryptographic algorithm stack that includes X25519, Ed25519, and ChaCha20-Poly1305. A comprehensive evaluation shows that AsyncGBP can efficiently achieve up to 97% of GPU local performance on an RTX 3070, resulting in an improvement of up to 137x compared to the default OpenSSL provider in a single-process setting. Furthermore, AsyncGBP outperforms the existing fastest commercial-off-the-shelf OpenSSL-compatible TLS accelerator by a significant margin, achieving a 5.3x to 7.0x performance improvement.}
+}
+
+@inproceedings{degap2027usenix,
+  author = {Kai Sun and Fangyu Zheng and Yi Bian and Tian Zhou and Jiankuo Dong and Lili Gao and Guang Fan and Yuewu Wang and Jingqiang Lin and Jiwu Jing},
+  title = {Bridging the Parallelism Gap: DPU-Enabled GPU Acceleration for Post-Quantum Cryptographic Services},
+  year = {2027},
+  abbr = {Usenix Security},
+  selected = {false},
+  bibtex_show = {true},
+  corresponding_author = {Fangyu Zheng},
+  booktitle = {USENIX Security Symposium}
 }

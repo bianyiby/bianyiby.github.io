@@ -6,9 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
-  pages: write
-  id-token: write
+  contents: read
 
 concurrency:
   group: "pages"
@@ -16,29 +14,15 @@ concurrency:
 
 jobs:
   build:
+    # A copy of the full project in a backup repository must not deploy Pages.
+    if: github.repository == 'bianyiby/bianyiby.github.io' && github.event.repository.private == false
+    permissions:
+      contents: read
+      pages: read
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Fetch abstracts from Semantic Scholar
-        run: python3 scripts/fetch_abstracts.py
-
-      - name: Generate student photos
-        run: |
-          pip install pillow
-          python3 scripts/generate_student_photos.py
-
-      - name: Commit updated abstracts
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add _bibliography/*.bib
-          git diff --staged --quiet || git commit -m "Auto-update abstracts [skip ci]"
-          git push
-
       - name: Setup Ruby
         uses: ruby/setup-ruby@v1
         with:
@@ -49,13 +33,27 @@ jobs:
         id: pages
         uses: actions/configure-pages@v4
 
-      - name: Check publication metadata
+      - name: Check publications
         run: bundle exec ruby test/publications_test.rb
+
+      - name: Check timer and abstract handling
+        run: |
+          node --test test/elapsed_timer.test.mjs
+          python3 -m unittest discover -s test -p '*_test.py'
+
+      # Only the disposable build checkout is enriched. Publishing never pushes to main.
+      - name: Fetch missing abstracts and recheck the bibliography
+        run: |
+          python3 scripts/fetch_abstracts.py
+          bundle exec ruby test/publications_test.rb
 
       - name: Build Jekyll
         run: bundle exec jekyll build --baseurl "${{ steps.pages.outputs.base_path }}"
         env:
           JEKYLL_ENV: production
+
+      - name: Verify rendered pages
+        run: bundle exec ruby test/site_test.rb
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
@@ -63,6 +61,9 @@ jobs:
           path: _site
 
   deploy:
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

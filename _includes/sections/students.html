@@ -1,0 +1,16 @@
+{% if section.intro %}
+<blockquote style="margin-top: 0.3em; margin-bottom: 1em;">
+  <p>{{ section.intro | escape }}</p>
+</blockquote>
+{% endif %}
+<div class="student-list">
+{% for s in site.data.students %}
+<div class="student-item">
+  <img src="{{ s.photo_url | relative_url | escape }}" class="student-photo" alt="{{ s.name | escape }}">
+  <div class="student-info">
+    <strong>{{ s.name | escape }}</strong>
+    <span class="student-meta">{{ s.type | escape }}, {% if s.until %}{{ s.since | escape }} - {{ s.until | escape }}{% else %}Since {{ s.since | escape }}{% endif %}</span>
+  </div>
+</div>
+{% endfor %}
+</div>

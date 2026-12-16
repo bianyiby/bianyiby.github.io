@@ -19,7 +19,7 @@
     <p>{{ citation }}</p>
     {% if entry.abstract %}
     <div class="hl-abstract collapsed">
-      <div class="hl-abstract-text"><span class="hl-abstract-label">Abstract: </span>{{ entry.abstract }}</div>
+      <div class="hl-abstract-text"><span class="hl-abstract-label">Abstract: </span>{{ entry.abstract | escape_once }}</div>
       <span class="hl-abstract-toggle" role="button" onclick="event.stopPropagation();toggleHlAbstract(this)">&#9662; Expand</span>
     </div>
     {% endif %}

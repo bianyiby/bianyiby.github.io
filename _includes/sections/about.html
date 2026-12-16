@@ -1,0 +1,7 @@
+{% assign profile = site.data.profile %}
+{% assign org = profile.affiliation %}
+<span class="anchor" id="about-me"></span>
+<h1 id="-welcome-to-my-homepage">{{ section.heading | escape }}</h1>
+{% capture affiliation %}{% if org.department %}{{ org.department | escape }}, {% endif %}{{ org.name | escape }} ({% if org.url %}<a href="{{ org.url | escape }}">{{ org.short | escape }}</a>{% else %}{{ org.short | escape }}{% endif %}){% endcapture %}
+{{ profile.introduction | replace: '[[position]]', profile.position | replace: '[[affiliation]]', affiliation | markdownify | replace: '<a href=', '<a target="_blank" rel="noopener noreferrer" href=' }}
+{{ profile.interests | markdownify }}

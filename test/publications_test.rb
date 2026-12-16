@@ -1,4 +1,6 @@
 require 'liquid'
+require 'yaml'
+require_relative '../_plugins/publication_checks'
 require_relative '../_plugins/publication_filters'
 
 filters = Object.new.extend(PublicationFilters)
@@ -60,10 +62,27 @@ check(filters.publication_authors(filters.publication_bibtex(complex), 'Yi Bian'
 
 source = File.read(File.expand_path('../_bibliography/papers.bib', __dir__))
 check(!source.start_with?('---'), 'Bibliography must not contain YAML front matter')
-library = BibTeX.parse(source)
+root = File.expand_path('..', __dir__)
+owner = YAML.safe_load_file(File.join(root, '_data/profile.yml')).fetch('name')
+valid = bib.sub('preview = {test.svg},', '')
+[
+  [valid + "  selected = {true},\n}", 'Outside BibTeX entry'],
+  [valid + valid, 'Duplicate BibTeX key'],
+  [valid + valid.sub('Example25', 'Other25'), 'same DOI'],
+  [bib, 'missing preview']
+].each do |input, reason|
+  begin
+    PublicationChecks.parse(input, root)
+    raise "Expected failure: #{reason}"
+  rescue ArgumentError => e
+    check(e.message.include?(reason), "Unexpected validation error: #{e.message}")
+  end
+end
+
+library = PublicationChecks.parse(source, root)
 check(library.errors.empty?, 'Production bibliography must parse')
 library.entries.each_value do |paper|
-  filters.publication_authors(paper.to_s, 'Yi Bian')
+  filters.publication_authors(paper.to_s, owner)
   clean = BibTeX.parse(filters.publication_bibtex(paper.to_s))[paper.key]
   check(clean.author.map(&:to_s) == paper.author.map(&:to_s), "Author order changed for #{paper.key}")
   check(clean.title.to_s == paper.title.to_s, "Title changed for #{paper.key}")
