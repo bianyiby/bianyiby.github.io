@@ -1,6 +1,16 @@
 require 'bibtex'
 
 module PublicationChecks
+  # A single BibTeX comment keeps ordering and selection in the same revision.
+  ORDER_HEADER = /\A% homepage-order: ([^\r\n]*)\r?\n/
+
+  def self.highlight_keys(source, entries)
+    selected = entries.select { |entry| entry[:selected].to_s == 'true' }
+                      .sort_by { |entry| -entry.year.to_s.to_i }.map(&:key)
+    saved = source[ORDER_HEADER, 1].to_s.split
+    (selected - saved) + (saved & selected)
+  end
+
   def self.parse(source, root)
     # bibtex-ruby silently renames duplicate keys and normally discards stray text.
     lexer = BibTeX::Lexer.new(include: [:errors, :meta_content])
@@ -41,7 +51,19 @@ module PublicationChecks
 end
 
 if defined?(Jekyll::Hooks)
+  require 'jekyll-scholar'
+
   Jekyll::Hooks.register :site, :post_read do |site|
-    PublicationChecks.parse(File.read(site.in_source_dir('_bibliography/papers.bib')), site.source)
+    source = File.read(site.in_source_dir('_bibliography/papers.bib'))
+    papers = PublicationChecks.parse(source, site.source)
+    site.data['highlight_keys'] = PublicationChecks.highlight_keys(source, papers.entries.values)
   end
+
+  class HighlightsTag < Jekyll::Scholar::BibliographyTag
+    def render_items(items)
+      positions = @site.data.fetch('highlight_keys').each_with_index.to_h
+      super(items.sort_by { |entry| positions.fetch(entry.key) })
+    end
+  end
+  Liquid::Template.register_tag('highlights', HighlightsTag)
 end

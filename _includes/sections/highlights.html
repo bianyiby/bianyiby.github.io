@@ -2,5 +2,5 @@
 {% assign publications = site.pages | where: "name", "publications.md" | first %}
 <p>{{ section.intro | escape }} {% if scholar %}<a href="{{ scholar.url | escape }}" target="_blank" rel="noopener noreferrer"><img src="https://img.shields.io/badge/Google%20Scholar-blue" alt="{{ scholar.label | escape }}"></a> and {% endif %}<a href="{{ publications.url | relative_url }}">📚 {{ publications.title | escape }} »</a></p>
 <div class="publications selected-publications">
-{% bibliography --query @*[selected=true] --group_by none %}
+{% highlights --query @*[selected=true] --group_by none %}
 </div>
