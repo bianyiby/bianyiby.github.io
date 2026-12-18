@@ -492,9 +492,13 @@ html {
     background: #eef3fc;
     padding: 0 2px;
 }
+[data-theme="dark"] .publication-author > u {
+    text-decoration: none;
+}
 [data-theme="dark"] .publication-self {
-    color: var(--text-color);
-    background: var(--code-bg);
+    color: #00369f;
+    background: #dce8fa;
+    border-radius: 3px;
 }
 .publication-corresponding {
     margin-left: 0.1em;
