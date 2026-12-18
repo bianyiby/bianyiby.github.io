@@ -26,6 +26,12 @@ main:
     component: fundings
     icon: 💻
 
+  - title: Service
+    url: "/#service"
+    component: services
+    heading: Academic Services
+    icon: 🤝
+
   - title: Students
     url: "/#students"
     component: students
