@@ -27,7 +27,7 @@ ICPADS:
   ccf: C
   match:
   - International Conference on Parallel and Distributed Systems
-Usenix Security:
+USENIX Security:
   ccf: A
   match:
-  - Usenix Security
+  - USENIX Security

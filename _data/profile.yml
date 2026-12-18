@@ -24,7 +24,7 @@ links:
     icon: dblp.png
   googlescholar:
     label: Google Scholar
-    url: https://scholar.google.com/citations?hl=zh-CN&user=GiwxKKcAAAAJ
+    url: https://scholar.google.com/citations?user=GiwxKKcAAAAJ
     icon: google-scholar.svg
   orcid:
     label: ORCID
@@ -35,11 +35,11 @@ links:
 introduction: >-
   I am currently a [[position]] at the [[affiliation]].
   I received my Ph.D. degree from UCAS under the supervision of Prof.
-  [Jiwu Jing (荆继武) ](https://people.ucas.ac.cn/~0006150), CACR Fellow.
+  [Jiwu Jing (荆继武)](https://people.ucas.ac.cn/~0006150), CACR Fellow.
   I have also had the privilege of working with Assoc. Prof.
-  [Fangyu Zheng (郑昉昱) ](https://zhengfangyu.github.io/) and collaborating with Prof.
-  [Yuewu Wang (王跃武) ](https://people.ucas.ac.cn/~0006707) and Prof.
-  [Siwei Sun (孙思维) ](https://people.ucas.edu.cn/~sunsiwei).
+  [Fangyu Zheng (郑昉昱)](https://zhengfangyu.github.io/) and collaborating with Prof.
+  [Yuewu Wang (王跃武)](https://people.ucas.ac.cn/~0006707) and Prof.
+  [Siwei Sun (孙思维)](https://people.ucas.edu.cn/~sunsiwei).
 interests: >-
   My research interests broadly lie in cryptography and security, with a particular focus on
   applied cryptography, privacy-preserving computation, and high-performance computing.

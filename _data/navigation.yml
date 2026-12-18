@@ -16,21 +16,21 @@ main:
     icon: ✨
     intro: The full list is available on
 
-  - title: Educations
+  - title: Education
     url: "/#-educations"
     component: education
     icon: 🎓
 
-  - title: Fundings and Projects
+  - title: Funding & Projects
     url: "/#-fundings-and-projects"
     component: fundings
     icon: 💻
-
-  - title: Publications
-    url: "/publications/"
 
   - title: Students
     url: "/#students"
     component: students
     icon: 👥
     intro: I co-supervise the following students.
+
+  - title: Publications
+    url: "/publications/"
