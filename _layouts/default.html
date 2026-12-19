@@ -8,16 +8,16 @@
     {% include head/custom.html %}
   </head>
 
-  <body onkeydown="if(event.key==='Escape'){var lb=document.getElementById('img-lightbox');if(lb)lb.classList.remove('open')}">
+  <body>
 
     {% include browser-upgrade.html %}
     {% include masthead.html %}
 
     <div id="main" role="main">
       {% include sidebar.html %}
-    
+
       <article class="page" itemscope itemtype="http://schema.org/CreativeWork">
-        {% if page.title %}<meta itemprop="headline" content="{{ page.title | markdownify | strip_html | strip_newlines | escape_once }}">{% endif %}
+        {% if page.title and page.title != "" %}<meta itemprop="headline" content="{{ page.title | markdownify | strip_html | strip_newlines | escape_once }}">{% endif %}
         <div class="page__inner-wrap">
           <section class="page__content" itemprop="text">
             {{ content }}
@@ -26,12 +26,12 @@
       </article>
     </div>
 
-    <button id="back-to-top" title="Back to top">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
+    <button id="back-to-top" type="button" title="Back to top" aria-label="Back to top">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"></polyline></svg>
     </button>
 
-    <div id="img-lightbox" class="img-lightbox" onclick="this.classList.remove('open')">
-      <span class="img-lightbox-close" onclick="event.stopPropagation();document.getElementById('img-lightbox').classList.remove('open')">&times;</span>
+    <div id="img-lightbox" class="img-lightbox" role="dialog" aria-modal="true" aria-label="Image preview" aria-hidden="true">
+      <button type="button" class="img-lightbox-close" aria-label="Close image preview">&times;</button>
       <img class="img-lightbox-content" id="img-lightbox-img" alt="Publication preview">
     </div>
 
@@ -39,7 +39,7 @@
 
     <footer class="page__footer">
       <div class="page__footer-copyright" style="text-align: center;">
-        <p>&copy; {{ site.time | date: '%Y' }} {{ site.title | escape }}. All rights reserved.</p>
+        <p>&copy; {{ site.time | date: '%Y' }} {{ site.title | escape }}. All rights reserved. &middot; Last updated: {{ site.time | date: '%b %Y' }}</p>
       </div>
     </footer>
 

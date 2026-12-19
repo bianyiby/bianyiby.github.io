@@ -25,6 +25,7 @@ include:
   - _pages
   - files
 exclude:
+  - "zkTEE-*.pdf"
   - test
   - scripts
   - README.md
@@ -92,6 +93,10 @@ defaults:
     values:
       layout: default
       author_profile: true
+  - scope:
+      path: "elapsed"
+    values:
+      sitemap: false
 
 
 # Sass/SCSS
@@ -107,16 +112,12 @@ timezone: Asia/Shanghai # http://en.wikipedia.org/wiki/List_of_tz_database_time_
 
 # Plugins
 plugins:
-  - jekyll-paginate
   - jekyll-sitemap
-  - jekyll-feed
   - jekyll-redirect-from
   - jekyll/scholar
 # mimic GitHub Pages with --safe
 whitelist:
-  - jekyll-paginate
   - jekyll-sitemap
-  - jekyll-feed
   - jekyll/scholar
 
 

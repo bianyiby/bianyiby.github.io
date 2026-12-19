@@ -1,8 +1,8 @@
 <div class="masthead">
   <div class="masthead__inner-wrap">
     <div class="masthead__menu">
-      <nav id="site-nav" class="greedy-nav">
-        <button><div class="navicon"></div></button>
+      <nav id="site-nav" class="greedy-nav" aria-label="Main navigation">
+        <button type="button" class="greedy-nav__toggle hidden" aria-label="Toggle navigation menu" aria-expanded="false"><span class="navicon" aria-hidden="true"></span></button>
         <ul class="visible-links">
           {% for link in site.data.navigation.main %}
             <li class="masthead__menu-item"><a href="{{ link.url | relative_url | escape }}">{{ link.title | escape }}</a></li>
@@ -10,8 +10,8 @@
         </ul>
         <ul class="hidden-links hidden"></ul>
       </nav>
-      <button id="theme-toggle" class="theme-toggle" title="Toggle dark mode" aria-label="Toggle dark mode">
-        <svg class="theme-icon-sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <button id="theme-toggle" class="theme-toggle" type="button" title="Toggle dark mode" aria-label="Toggle dark mode" aria-pressed="false">
+        <svg class="theme-icon-sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="5"/>
           <line x1="12" y1="1" x2="12" y2="3"/>
           <line x1="12" y1="21" x2="12" y2="23"/>
@@ -22,7 +22,7 @@
           <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
           <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
         </svg>
-        <svg class="theme-icon-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg class="theme-icon-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
         </svg>
       </button>
@@ -32,20 +32,101 @@
 
 <script>
   (function() {
-    var items = document.querySelectorAll('.visible-links .masthead__menu-item a');
+    var nav = document.getElementById('site-nav');
+    var toggleBtn = nav ? nav.querySelector('button') : null;
+    var vlinks = nav ? nav.querySelector('.visible-links') : null;
+    var hlinks = nav ? nav.querySelector('.hidden-links') : null;
+    var items = nav ? Array.prototype.slice.call(nav.querySelectorAll('.masthead__menu-item a')) : [];
+    var breaks = [];
 
+    function closeMenu() {
+      if (!hlinks || !toggleBtn) return;
+      hlinks.classList.add('hidden');
+      toggleBtn.classList.remove('close');
+      toggleBtn.setAttribute('aria-expanded', 'false');
+    }
+
+    function updateNav() {
+      if (!nav || !toggleBtn || !vlinks || !hlinks) return;
+      var navWidth = nav.clientWidth;
+      if (!navWidth) return;
+
+      var availableSpace = toggleBtn.classList.contains('hidden')
+        ? navWidth
+        : navWidth - toggleBtn.offsetWidth - 8;
+
+      // Shrink: move overflowing links to dropdown
+      while (vlinks.children.length > 1 && vlinks.offsetWidth > availableSpace) {
+        breaks.push(vlinks.offsetWidth);
+        hlinks.insertBefore(vlinks.lastElementChild, hlinks.firstChild);
+        if (toggleBtn.classList.contains('hidden')) {
+          toggleBtn.classList.remove('hidden');
+          availableSpace = navWidth - toggleBtn.offsetWidth - 8;
+        }
+      }
+
+      // Expand: restore hidden links that fit
+      while (hlinks.children.length > 0 && breaks.length > 0) {
+        var needed = breaks[breaks.length - 1];
+        var spaceIfRestored = hlinks.children.length === 1
+          ? navWidth
+          : navWidth - toggleBtn.offsetWidth - 8;
+        if (spaceIfRestored >= needed) {
+          vlinks.appendChild(hlinks.firstElementChild);
+          breaks.pop();
+        } else {
+          break;
+        }
+      }
+
+      if (hlinks.children.length === 0) {
+        toggleBtn.classList.add('hidden');
+        closeMenu();
+      }
+      toggleBtn.setAttribute('count', String(hlinks.children.length));
+    }
+
+    if (toggleBtn && hlinks) {
+      toggleBtn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        var willOpen = hlinks.classList.contains('hidden');
+        hlinks.classList.toggle('hidden', !willOpen);
+        toggleBtn.classList.toggle('close', willOpen);
+        toggleBtn.setAttribute('aria-expanded', String(willOpen));
+      });
+      document.addEventListener('click', function(e) {
+        if (!nav.contains(e.target)) closeMenu();
+      });
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') closeMenu();
+      });
+    }
+
+    updateNav();
+    window.addEventListener('resize', updateNav, { passive: true });
+    window.addEventListener('load', updateNav);
+    if ('ResizeObserver' in window && nav) {
+      new ResizeObserver(updateNav).observe(nav);
+    }
+
+    // Active link highlighting, smooth section scrolling, and ScrollSpy
     function normalize(path) {
       return path.replace(/\/$/, '');
     }
     var current = normalize(window.location.pathname);
     var home = normalize({{ '/' | relative_url | jsonify }});
+    var spyPausedUntil = 0;
 
-    function highlightActive() {
+    function setActiveByHash(hash) {
       items.forEach(function(item) {
         var active = normalize(item.pathname) === current &&
-          (current !== home || item.hash === window.location.hash);
+          (current !== home || item.hash === hash);
         item.parentElement.classList.toggle('active', active);
       });
+    }
+
+    function highlightActive() {
+      setActiveByHash(window.location.hash);
     }
 
     function scrollToSection(hash, behavior) {
@@ -53,22 +134,24 @@
       if (!target) return;
       target.style.transition = 'none';
       target.classList.add('visible');
+      var masthead = document.querySelector('.masthead');
+      var offset = masthead ? masthead.offsetHeight + 10 : 60;
       var top = window.scrollY + target.getBoundingClientRect().top;
-      window.scrollTo({ top: top - document.querySelector('.masthead').offsetHeight - 10, behavior: behavior });
+      window.scrollTo({ top: Math.max(0, top - offset), behavior: behavior });
       requestAnimationFrame(function() { target.style.transition = ''; });
     }
 
     highlightActive();
     items.forEach(function(item) {
       item.addEventListener('click', function(e) {
+        closeMenu();
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
         if (current !== home || normalize(item.pathname) !== current) return;
         e.preventDefault();
         e.stopImmediatePropagation();
-        document.querySelector('.hidden-links').classList.add('hidden');
-        document.querySelector('.greedy-nav button').classList.remove('close');
+        spyPausedUntil = Date.now() + 700;
         history.replaceState(null, '', window.location.pathname + window.location.search + item.hash);
-        highlightActive();
+        setActiveByHash(item.hash);
         if (item.hash) scrollToSection(item.hash, 'smooth');
         else window.scrollTo({ top: 0, behavior: 'smooth' });
       }, true);
@@ -81,18 +164,43 @@
       }
       window.addEventListener('hashchange', followHash);
       if (window.location.hash) window.addEventListener('load', followHash);
-    }
 
-    // Close hamburger when clicking a hidden link
-    document.querySelectorAll('.hidden-links').forEach(function(el) {
-      el.addEventListener('click', function(e) {
-        if (e.target.tagName === 'A' || e.target.closest('a')) {
-          el.classList.add('hidden');
-          var btn = document.querySelector('.greedy-nav button');
-          if (btn) { btn.classList.remove('close'); }
-        }
+      // ScrollSpy: highlight current section while scrolling manually
+      var sectionLinks = items.filter(function(item) {
+        return normalize(item.pathname) === home && item.hash;
       });
-    });
+      var spyTicking = false;
+      function updateScrollSpy() {
+        spyTicking = false;
+        if (Date.now() < spyPausedUntil) return;
+        var masthead = document.querySelector('.masthead');
+        var minOffset = (masthead ? masthead.offsetHeight : 60) + 48;
+        var scrollPos = window.scrollY;
+        var maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        var progress = Math.min(1, Math.max(0, scrollPos / maxScroll));
+        var bottomEase = progress > 0.7 ? (progress - 0.7) / 0.3 : 0;
+        var threshold = minOffset + bottomEase * Math.max(0, window.innerHeight - minOffset - 120);
+        var activeHash = '';
+
+        if (scrollPos <= 20) {
+          activeHash = '';
+        } else {
+          for (var i = 0; i < sectionLinks.length; i++) {
+            var el = document.getElementById(sectionLinks[i].hash.slice(1));
+            if (el && el.getBoundingClientRect().top <= threshold) {
+              activeHash = sectionLinks[i].hash;
+            }
+          }
+        }
+        setActiveByHash(activeHash);
+      }
+      window.addEventListener('scroll', function() {
+        if (!spyTicking) {
+          spyTicking = true;
+          requestAnimationFrame(updateScrollSpy);
+        }
+      }, { passive: true });
+    }
   })();
 </script>
 
@@ -101,28 +209,42 @@
     var toggle = document.getElementById('theme-toggle');
     var sunIcon = toggle ? toggle.querySelector('.theme-icon-sun') : null;
     var moonIcon = toggle ? toggle.querySelector('.theme-icon-moon') : null;
-    var saved = localStorage.getItem('theme') || 'light';
-    if (saved === 'dark') {
-      document.documentElement.setAttribute('data-theme', 'dark');
-    }
-    function updateIcons() {
-      var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    var themeColorMeta = document.querySelector('meta[name="theme-color"]');
+
+    function applyTheme(isDark) {
+      if (isDark) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else {
+        document.documentElement.removeAttribute('data-theme');
+      }
       if (sunIcon) sunIcon.style.display = isDark ? 'block' : 'none';
       if (moonIcon) moonIcon.style.display = isDark ? 'none' : 'block';
+      if (toggle) toggle.setAttribute('aria-pressed', String(isDark));
+      if (themeColorMeta) themeColorMeta.setAttribute('content', isDark ? '#16213e' : '#ffffff');
     }
-    updateIcons();
+
+    applyTheme(document.documentElement.getAttribute('data-theme') === 'dark');
+
     if (toggle) {
       toggle.addEventListener('click', function() {
-        var current = document.documentElement.getAttribute('data-theme');
-        if (current === 'dark') {
-          document.documentElement.removeAttribute('data-theme');
-          localStorage.setItem('theme', 'light');
-        } else {
-          document.documentElement.setAttribute('data-theme', 'dark');
-          localStorage.setItem('theme', 'dark');
-        }
-        updateIcons();
+        var nextDark = document.documentElement.getAttribute('data-theme') !== 'dark';
+        applyTheme(nextDark);
+        try {
+          localStorage.setItem('theme', nextDark ? 'dark' : 'light');
+        } catch (e) {}
       });
+    }
+
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
+      var onChange = function(e) {
+        try {
+          if (localStorage.getItem('theme')) return;
+        } catch (err) {}
+        applyTheme(e.matches);
+      };
+      if (mq.addEventListener) mq.addEventListener('change', onChange);
+      else if (mq.addListener) mq.addListener(onChange);
     }
   })();
 </script>

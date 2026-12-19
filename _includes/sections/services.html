@@ -1,0 +1,5 @@
+<ul>
+{% for item in site.data.services %}
+  <li><strong>{{ item.role | escape }}</strong>: {{ item.text | markdownify | remove: '<p>' | remove: '</p>' | strip | replace: '<a href=', '<a target="_blank" rel="noopener noreferrer" href=' }}</li>
+{% endfor %}
+</ul>

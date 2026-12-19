@@ -1,101 +1,125 @@
-<script src="{{ '/assets/js/main.min.js' | relative_url }}"></script>
-
 {% include analytics.html %}
 
 <script>
   (function() {
-    function initPubButtons() {
-      document.querySelectorAll('.pub-btn').forEach(function(btn) {
-        if (btn.dataset.initialized) return;
-        btn.dataset.initialized = 'true';
-        btn.addEventListener('click', function(e) {
-          e.preventDefault();
-          var container = btn.closest('.pub-buttons');
-          if (!container) return;
-          var content = container.querySelector('.pub-content');
-          if (!content) return;
-
-          if (btn.classList.contains('active')) {
-            btn.classList.remove('active');
-            content.className = 'pub-content hidden';
-            content.innerHTML = '';
-            return;
-          }
-
-          var absBtn = container.querySelector('.pub-abs-btn');
-          var bibBtn = container.querySelector('.pub-bib-btn');
-          var absData = container.querySelector('.pub-abstract-data');
-          var bibData = container.querySelector('.pub-bibtex-data');
-
-          if (absBtn) absBtn.classList.remove('active');
-          if (bibBtn) bibBtn.classList.remove('active');
-
-          var text = '';
-          var isAbstract = btn.classList.contains('pub-abs-btn');
-
-          if (isAbstract && absData) {
-            text = absData.textContent.trim();
-            content.innerHTML = '<div class="pub-abstract-body"></div><button class="pub-copy-btn">Copy</button>';
-            content.querySelector('.pub-abstract-body').textContent = text;
-            content.className = 'pub-content pub-abstract';
-            btn.classList.add('active');
-          } else if (!isAbstract && bibData) {
-            text = bibData.querySelector('pre') ? bibData.querySelector('pre').textContent : bibData.textContent;
-            content.innerHTML = '<pre></pre><button class="pub-copy-btn">Copy</button>';
-            content.querySelector('pre').textContent = text;
-            content.className = 'pub-content pub-bibtex';
-            btn.classList.add('active');
-          } else {
-            content.className = 'pub-content hidden';
-            return;
-          }
-
-          var copyBtn = content.querySelector('.pub-copy-btn');
-          if (copyBtn) {
-            copyBtn.addEventListener('click', function(ev) {
-              ev.preventDefault();
-              ev.stopPropagation();
-              var clone = content.cloneNode(true);
-              var cb = clone.querySelector('.pub-copy-btn');
-              if (cb) cb.remove();
-              var copyText = clone.textContent.trim();
-              if (navigator.clipboard) {
-                navigator.clipboard.writeText(copyText).then(function() {
-                  copyBtn.textContent = 'Copied!';
-                  copyBtn.classList.add('copied');
-                  setTimeout(function() { copyBtn.textContent = 'Copy'; copyBtn.classList.remove('copied'); }, 2000);
-                });
-              }
-            });
-          }
-        });
+    function copyTextToClipboard(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        return navigator.clipboard.writeText(text);
+      }
+      return new Promise(function(resolve, reject) {
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.top = '-9999px';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          var ok = document.execCommand('copy');
+          ta.remove();
+          if (ok) resolve();
+          else reject(new Error('copy failed'));
+        } catch (err) {
+          reject(err);
+        }
       });
     }
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', initPubButtons);
-    } else {
-      initPubButtons();
-    }
-    var observer = new MutationObserver(function() { initPubButtons(); });
-    document.addEventListener('DOMContentLoaded', function() {
-      observer.observe(document.body, { childList: true, subtree: true });
-    });
-    setTimeout(initPubButtons, 1000);
-    setTimeout(initPubButtons, 3000);
 
-    // Toggle abstracts rendered from the same bibliography as the publication list.
-    window.toggleHlAbstract = function(el) {
-      var parent = el.parentElement;
-      if (parent.classList.contains('collapsed')) {
-        parent.classList.remove('collapsed');
-        el.innerHTML = '&#9652; Collapse';
-      } else {
-        var textDiv = parent.querySelector('.hl-abstract-text');
-        if (textDiv) textDiv.scrollTop = 0;
-        parent.classList.add('collapsed');
-        el.innerHTML = '&#9662; Expand';
+    // Delegated handler for publication Abs/Bib buttons, Copy buttons,
+    // highlight abstract toggles, news expand toggle, and image lightbox.
+    document.addEventListener('click', function(e) {
+      var pubBtn = e.target.closest('.pub-btn');
+      if (pubBtn) {
+        e.preventDefault();
+        var container = pubBtn.closest('.pub-buttons');
+        if (!container) return;
+        var content = container.querySelector('.pub-content');
+        if (!content) return;
+
+        var absBtn = container.querySelector('.pub-abs-btn');
+        var bibBtn = container.querySelector('.pub-bib-btn');
+
+        if (pubBtn.classList.contains('active')) {
+          pubBtn.classList.remove('active');
+          pubBtn.setAttribute('aria-expanded', 'false');
+          content.className = 'pub-content hidden';
+          content.innerHTML = '';
+          return;
+        }
+
+        if (absBtn) { absBtn.classList.remove('active'); absBtn.setAttribute('aria-expanded', 'false'); }
+        if (bibBtn) { bibBtn.classList.remove('active'); bibBtn.setAttribute('aria-expanded', 'false'); }
+
+        var absData = container.querySelector('.pub-abstract-data');
+        var bibData = container.querySelector('.pub-bibtex-data');
+        var isAbstract = pubBtn.classList.contains('pub-abs-btn');
+
+        if (isAbstract && absData) {
+          var absText = absData.textContent.trim();
+          content.innerHTML = '<div class="pub-abstract-body"></div><button type="button" class="pub-copy-btn">Copy</button>';
+          content.querySelector('.pub-abstract-body').textContent = absText;
+          content.className = 'pub-content pub-abstract';
+          pubBtn.classList.add('active');
+          pubBtn.setAttribute('aria-expanded', 'true');
+        } else if (!isAbstract && bibData) {
+          var bibText = bibData.querySelector('pre') ? bibData.querySelector('pre').textContent : bibData.textContent;
+          content.innerHTML = '<pre></pre><button type="button" class="pub-copy-btn">Copy</button>';
+          content.querySelector('pre').textContent = bibText;
+          content.className = 'pub-content pub-bibtex';
+          pubBtn.classList.add('active');
+          pubBtn.setAttribute('aria-expanded', 'true');
+        } else {
+          content.className = 'pub-content hidden';
+        }
+        return;
       }
-    };
+
+      var copyBtn = e.target.closest('.pub-copy-btn');
+      if (copyBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        var contentBox = copyBtn.closest('.pub-content');
+        if (!contentBox) return;
+        var clone = contentBox.cloneNode(true);
+        var cb = clone.querySelector('.pub-copy-btn');
+        if (cb) cb.remove();
+        var textToCopy = clone.textContent.trim();
+        copyTextToClipboard(textToCopy).then(function() {
+          copyBtn.textContent = 'Copied!';
+          copyBtn.classList.add('copied');
+          setTimeout(function() {
+            copyBtn.textContent = 'Copy';
+            copyBtn.classList.remove('copied');
+          }, 2000);
+        }).catch(function() {
+          copyBtn.textContent = 'Copy failed';
+          setTimeout(function() { copyBtn.textContent = 'Copy'; }, 2000);
+        });
+        return;
+      }
+
+      var hlToggle = e.target.closest('.hl-abstract-toggle');
+      if (hlToggle) {
+        e.stopPropagation();
+        var parent = hlToggle.parentElement;
+        if (!parent) return;
+        if (parent.classList.contains('collapsed')) {
+          parent.classList.remove('collapsed');
+          hlToggle.innerHTML = '&#9652; Collapse';
+          hlToggle.setAttribute('aria-expanded', 'true');
+        } else {
+          var textDiv = parent.querySelector('.hl-abstract-text');
+          if (textDiv) textDiv.scrollTop = 0;
+          parent.classList.add('collapsed');
+          hlToggle.innerHTML = '&#9662; Expand';
+          hlToggle.setAttribute('aria-expanded', 'false');
+        }
+        return;
+      }
+    });
+
+    // Back to top button
     var backToTop = document.getElementById('back-to-top');
     if (backToTop) {
       var idleTimer = null;
@@ -112,7 +136,7 @@
           backToTop.classList.remove('idle');
           clearTimeout(idleTimer);
         }
-      });
+      }, { passive: true });
       backToTop.addEventListener('mouseenter', function() {
         backToTop.classList.remove('idle');
         clearTimeout(idleTimer);
@@ -137,44 +161,85 @@
       });
     }
 
-    // Scroll fade-in
-    var sections = document.querySelectorAll('.page__content h1, .page__content h2');
-    sections.forEach(function(s) { s.classList.add('scroll-fade'); });
-    var fadeObserver = new IntersectionObserver(function(entries) {
-      entries.forEach(function(entry) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('visible');
+    // One-shot scroll fade-in (never hides again on scroll out; disabled for reduced motion)
+    var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var fadeObserver = null;
+    if (!reducedMotion && 'IntersectionObserver' in window) {
+      fadeObserver = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            fadeObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.05 });
+
+      var sections = document.querySelectorAll('.page__content h1, .page__content h2');
+      sections.forEach(function(s) {
+        var rect = s.getBoundingClientRect();
+        if (rect.top < window.innerHeight && rect.bottom > 0) {
+          s.classList.add('scroll-fade', 'visible');
         } else {
-          entry.target.classList.remove('visible');
+          s.classList.add('scroll-fade');
+          fadeObserver.observe(s);
         }
       });
-    }, { threshold: 0.1 });
-    sections.forEach(function(s) { fadeObserver.observe(s); });
+    }
     window.registerFadeIn = function(el) {
+      if (!fadeObserver) return;
+      var rect = el.getBoundingClientRect();
       el.classList.add('scroll-fade');
-      fadeObserver.observe(el);
+      if (rect.top < window.innerHeight && rect.bottom > 0) {
+        el.classList.add('visible');
+      } else {
+        fadeObserver.observe(el);
+      }
     };
 
-    // Image lightbox
+    // Single Image Lightbox controller (click + keyboard accessible)
     (function() {
       var lightbox = document.getElementById('img-lightbox');
       var lbImg = document.getElementById('img-lightbox-img');
-      var lbClose = document.querySelector('.img-lightbox-close');
+      var lbClose = lightbox ? lightbox.querySelector('.img-lightbox-close') : null;
       if (!lightbox || !lbImg) return;
+      var lastTrigger = null;
+
+      function openLightbox(img) {
+        lastTrigger = img;
+        lbImg.src = img.currentSrc || img.src;
+        lbImg.alt = img.alt || 'Publication preview';
+        lightbox.classList.add('open');
+        lightbox.setAttribute('aria-hidden', 'false');
+        if (lbClose) lbClose.focus();
+      }
+
+      function closeLightbox() {
+        if (!lightbox.classList.contains('open')) return;
+        lightbox.classList.remove('open');
+        lightbox.setAttribute('aria-hidden', 'true');
+        if (lastTrigger && typeof lastTrigger.focus === 'function') {
+          lastTrigger.focus();
+        }
+        lastTrigger = null;
+      }
+
       document.addEventListener('click', function(e) {
         if (e.target.tagName === 'IMG' && e.target.closest('.paper-box-image')) {
           e.preventDefault();
-          lbImg.src = e.target.src;
-          lightbox.classList.add('open');
+          openLightbox(e.target);
         }
       });
-      function close() { lightbox.classList.remove('open'); }
-      if (lbClose) lbClose.addEventListener('click', close);
-      lightbox.addEventListener('click', function(e) {
-        if (e.target === lightbox) close();
-      });
       document.addEventListener('keydown', function(e) {
-        if (e.key === 'Escape') close();
+        if (e.key === 'Escape') {
+          closeLightbox();
+        } else if ((e.key === 'Enter' || e.key === ' ') && e.target.tagName === 'IMG' && e.target.closest('.paper-box-image')) {
+          e.preventDefault();
+          openLightbox(e.target);
+        }
+      });
+      if (lbClose) lbClose.addEventListener('click', closeLightbox);
+      lightbox.addEventListener('click', function(e) {
+        if (e.target === lightbox) closeLightbox();
       });
     })();
   })();
@@ -182,15 +247,35 @@
 
 <script>
   function copyEmail(e, email) {
-    if (!navigator.clipboard) return;
+    if (!navigator.clipboard || !window.isSecureContext) return;
     e.preventDefault();
+    var anchor = e.currentTarget || e.target.closest('a');
+    var clickX = e.clientX;
+    var clickY = e.clientY;
     navigator.clipboard.writeText(email).then(function() {
       var tooltip = document.createElement('div');
       tooltip.className = 'copy-tooltip';
       tooltip.textContent = 'Copied!';
-      tooltip.style.left = (e.clientX + 12) + 'px';
-      tooltip.style.top = (e.clientY - 8) + 'px';
+      tooltip.style.visibility = 'hidden';
       document.body.appendChild(tooltip);
+      var tipRect = tooltip.getBoundingClientRect();
+      var left, top;
+      if (anchor) {
+        var rect = anchor.getBoundingClientRect();
+        left = rect.right + 10;
+        top = rect.top + (rect.height - tipRect.height) / 2;
+        if (left + tipRect.width > window.innerWidth - 8) {
+          left = Math.max(8, rect.left - tipRect.width - 10);
+        }
+      } else {
+        left = clickX + 12;
+        top = clickY - 8;
+      }
+      left = Math.min(Math.max(8, left), Math.max(8, window.innerWidth - tipRect.width - 8));
+      top = Math.min(Math.max(8, top), Math.max(8, window.innerHeight - tipRect.height - 8));
+      tooltip.style.left = Math.round(left) + 'px';
+      tooltip.style.top = Math.round(top) + 'px';
+      tooltip.style.visibility = 'visible';
       setTimeout(function() { tooltip.remove(); }, 1000);
     }).catch(function() { window.location.href = 'mailto:' + email; });
   }

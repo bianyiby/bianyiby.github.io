@@ -12,7 +12,25 @@
   .page__share,
   .page__related,
   .ads,
-  .page__footer {
-    display: none;
+  .page__footer,
+  .theme-toggle,
+  #back-to-top,
+  .pub-year-nav,
+  .pub-filters,
+  .pub-btn-row,
+  .hl-abstract-toggle,
+  .img-lightbox {
+    display: none !important;
+  }
+
+  .scroll-fade {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .news-list {
+    max-height: none !important;
+    overflow: visible !important;
   }
 }

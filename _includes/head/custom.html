@@ -7,6 +7,13 @@
 
 <meta name="msapplication-TileColor" content="#000000">
 <meta name="theme-color" content="#ffffff">
-<link rel="stylesheet" href="{{ '/assets/css/academicons.css' | relative_url }}"/>
+<script>
+  (function() {
+    var m = document.querySelector('meta[name="theme-color"]');
+    if (m && document.documentElement.getAttribute('data-theme') === 'dark') {
+      m.setAttribute('content', '#16213e');
+    }
+  })();
+</script>
 
 <!-- end custom head snippets -->
