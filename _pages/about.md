@@ -16,3 +16,5 @@ redirect_from:
 {% include sections/{{ section.component }}.html %}
 {% endif %}
 {% endfor %}
+
+{% include sections/publications.html %}

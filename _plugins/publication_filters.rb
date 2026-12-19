@@ -1,7 +1,7 @@
 require 'bibtex'
 
 module PublicationFilters
-  WEB_FIELDS = %i[abbr category selected preview bibtex_show corresponding corresponding_author html].freeze
+  WEB_FIELDS = %i[abbr category selected highlight_label preview bibtex_show corresponding corresponding_author html].freeze
 
   def publication_authors(bibtex, owner)
     entry = parse_publication(bibtex)

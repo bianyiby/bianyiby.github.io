@@ -223,11 +223,12 @@
       &:before {
         content: "";
         position: absolute;
-        left: -8px;
+        left: 0;
         bottom: 0;
         height: 4px;
         background: #f89407;
-        width: calc(100% + 16px);
+        width: 100%;
+        border-radius: 0 0 4px 4px;
         -webkit-transition: $global-transition;
         transition: $global-transition;
         -webkit-transform: scaleX(0);

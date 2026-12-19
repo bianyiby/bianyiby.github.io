@@ -1,6 +1,6 @@
 {% assign scholar = site.data.profile.links.googlescholar %}
 {% assign publications = site.pages | where: "name", "publications.md" | first %}
-<p>{{ section.intro | escape }} {% if scholar %}<a class="scholar-badge" href="{{ scholar.url | escape }}" target="_blank" rel="noopener noreferrer"><img src="{{ scholar.icon | prepend: '/assets/img/icons/' | relative_url | escape }}" alt="" aria-hidden="true" width="14" height="14"><span>{{ scholar.label | escape }}</span></a> and {% endif %}<a href="{{ publications.url | relative_url }}">📚 {{ publications.title | escape }} »</a></p>
+<p>{{ section.intro | escape }} {% if scholar %}<a class="scholar-badge" href="{{ scholar.url | escape }}" target="_blank" rel="noopener noreferrer"><img src="{{ scholar.icon | prepend: '/assets/img/icons/' | relative_url | escape }}" alt="" aria-hidden="true" width="14" height="14"><span>{{ scholar.label | escape }}</span></a> and {% endif %}<a href="#publications">📚 {{ publications.title | escape }} »</a></p>
 <div class="publications selected-publications">
 {% highlights --query @*[selected=true] --group_by none %}
 </div>

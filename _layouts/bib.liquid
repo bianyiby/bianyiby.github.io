@@ -6,8 +6,11 @@
 {%- capture author_html -%}{% include publication_authors.html entry=entry %}{%- endcapture -%}
 {%- capture citation -%}{{ author_html | strip }}, {% include publication_venue.html entry=entry %}. {% include publication_badges.html entry=entry abbreviation=true %}{%- endcapture -%}
 
+{%- assign label = entry.highlight_label | strip -%}
+{%- capture tag -%}{% if label != empty %}<span class="highlight-label">{{ label | escape }}</span>{% endif %}{%- endcapture -%}
 {% if entry.preview %}
 <div class="paper-box" data-key="{{ entry.key | escape }}">
+  {{ tag }}
   <div class="paper-box-image">
     <div>
       <img src="{{ entry.preview | relative_url }}" alt="{{ entry.title | strip_html | escape }}" width="100%" loading="lazy" decoding="async" tabindex="0" role="button" aria-label="Zoom figure for {{ entry.title | strip_html | escape }}">
@@ -25,6 +28,6 @@
   </div>
 </div>
 {% else %}
-<p data-key="{{ entry.key | escape }}">{% if entry.abbr %}<span class="ccf-badge ccf-abbr">{{ entry.abbr }}</span> {% endif %}{{ title }}<br>
+<p data-key="{{ entry.key | escape }}">{{ tag }}{% if entry.abbr %}<span class="ccf-badge ccf-abbr">{{ entry.abbr }}</span> {% endif %}{{ title }}<br>
 {{ citation }}</p>
 {% endif %}

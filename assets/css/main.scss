@@ -36,6 +36,30 @@
 
 @import "print";
 
+/* Fontsource Variable, Latin only: Inter 5.3.2 and Newsreader 5.3.1. */
+@font-face {
+    font-family: "Inter";
+    src: url("../fonts/inter-latin.woff2") format("woff2");
+    font-weight: 100 900;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Newsreader";
+    src: url("../fonts/newsreader-latin.woff2") format("woff2");
+    font-weight: 200 800;
+    font-display: swap;
+}
+.sidebar .author__name,
+.page__content > h1,
+.page__content > h2:not(.bibliography) {
+    font-family: "Newsreader", Georgia, "PingFang SC", "Microsoft YaHei", serif;
+    font-weight: 600;
+}
+.masthead__menu-item a { font-weight: 500; }
+.paper-box-text > p:first-child { font-weight: 600; }
+.publication-authors { font-weight: 400; }
+.publication-self { font-weight: 700; }
+
 /* Masthead flex layout + theme toggle */
 .masthead__menu {
     display: flex;
@@ -142,6 +166,14 @@ html[data-theme="dark"] body {
 }
 [data-theme="dark"] a { color: var(--link-color) !important; }
 [data-theme="dark"] a:hover { color: var(--link-hover) !important; }
+
+.page__content p,
+.page__content li,
+.page__content dl,
+.hl-abstract,
+.pub-content.pub-abstract {
+    line-height: 1.6;
+}
 
 .page__content p {
     text-align: justify;
@@ -400,7 +432,31 @@ html[data-theme="dark"] body {
     background: #3b82c4;
 }
 
+.highlight-label {
+    display: inline-block;
+    padding: 0.2em 0.7em;
+    margin-right: 0.5em;
+    border-radius: 4px;
+    background: #00369f;
+    color: #fff;
+    font-size: 0.8em;
+    line-height: 1.35;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+.paper-box > .highlight-label {
+    position: absolute;
+    top: 0;
+    left: 0;
+    max-width: calc(100% - 2em);
+    transform: translateY(-35%);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    border-radius: 5px 5px 5px 0;
+}
 .paper-box {
+    position: relative;
     display: flex;
     justify-content: left;
     align-items: center;
@@ -465,7 +521,6 @@ html[data-theme="dark"] body {
 .hl-abstract {
     margin-top: 0.6em;
     font-size: 0.88em;
-    line-height: 1.5;
     color: #555;
     position: relative;
 }
@@ -1032,4 +1087,18 @@ html {
 }
 [data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
     background: #777;
+}
+
+.student-list + #publications {
+    margin-top: 1.5em;
+}
+.pub-year-nav[hidden] {
+    display: none;
+}
+.pub-expand {
+    text-align: center;
+}
+.pub-expand .pub-filter-btn {
+    padding: 0.55em 1.25em;
+    font-weight: 500;
 }

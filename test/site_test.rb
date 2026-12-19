@@ -6,7 +6,7 @@ require 'yaml'
 root = File.expand_path('..', __dir__)
 output = File.expand_path(ARGV.fetch(0, '_site'))
 home = File.read(File.join(output, 'index.html'))
-papers = File.read(File.join(output, 'publications/index.html'))
+redirect = File.read(File.join(output, 'publications/index.html'))
 data = Dir[File.join(root, '_data/*.yml')].to_h { |path| [File.basename(path, '.yml'), YAML.safe_load_file(path)] }
 profile = data.fetch('profile')
 
@@ -19,7 +19,10 @@ check(!home.match?(/google-scholar-stats|gs_data\.json|total_cit/), 'Unexpected 
 check(!File.exist?(File.join(output, 'google_scholar_crawler')), 'Old crawler should not ship')
 
 # Check the actual Liquid output, including the data shared with search engines.
-[home, papers].each do |html|
+check(redirect.include?('http-equiv="refresh"') && redirect.include?('/#publications'), 'Missing legacy redirect')
+highlights, papers = home.split('<h2 id="publications">', 2)
+check(papers && !papers.include?('class="highlight-label"'), 'Missing publications section or leaked highlight label')
+def check_profile(html, profile, output)
   person = JSON.parse(html[%r{<script type="application/ld\+json">(.*?)</script>}m, 1])
   check(person['@type'] == 'Person' && person['name'] == profile['name'], 'Incorrect Person name')
   check(person['jobTitle'] == profile['position'], 'Stale position in structured data')
@@ -39,9 +42,12 @@ check(!File.exist?(File.join(output, 'google_scholar_crawler')), 'Old crawler sh
     next unless url.start_with?('/')
     # Ignore the deployment base path when checking files on disk.
     asset = url[%r{/(?:images|assets)/.+}]
+    asset = CGI.unescapeURIComponent(CGI.unescapeHTML(asset)) if asset
     check(asset && File.file?(File.join(output, asset)), "Missing image: #{url}")
   end
 end
+
+check_profile(home, profile, output)
 
 data['navigation']['main'].each do |item|
   next unless item['component']
@@ -62,12 +68,21 @@ if components.include?('education')
     check(CGI.unescapeHTML(home).include?(school.fetch('degree')), 'Missing education')
   end
 end
+if components.include?('services')
+  data['services'].each do |service|
+    check(!service.fetch('role').empty? && !service.fetch('text').empty? && home.include?("<strong>#{CGI.escapeHTML(service['role'])}</strong>"), 'Missing service row')
+  end
+end
 students = components.include?('students') ? data['students'].size : 0
 check(home.scan('class="student-item"').size == students, 'Student list mismatch')
 bib = BibTeX.open(File.join(root, '_bibliography/papers.bib'))
 selected = bib.entries.values.select { |entry| entry[:selected].to_s == 'true' }.map(&:key)
 selected = [] unless components.include?('highlights')
 check(papers.scan(/data-key="([^"]+)"/).flatten.sort == bib.entries.keys.sort, 'Publication list mismatch')
-check(home.scan(/data-key="([^"]+)"/).flatten.sort == selected.sort, 'Highlights mismatch')
+rendered = highlights.scan(/data-key="([^"]+)"/).flatten
+check(rendered.sort == selected.sort, 'Highlights mismatch')
+order = File.open(File.join(root, '_bibliography/papers.bib'), &:gets).to_s[/\A% homepage-order: (.*)/, 1].to_s.split
+by_year = selected.sort_by { |key| -bib[key].year.to_s.to_i }
+check(rendered == (by_year - order) + (order & selected), 'Wrong homepage highlight order')
 check(papers.scan('class="pub-btn pub-abs-btn"').size == bib.entries.values.count { |entry| entry.field?(:abstract) }, 'Missing abstract button')
 puts 'Rendered pages passed (profile, SEO, navigation, images, sections and bibliography).'

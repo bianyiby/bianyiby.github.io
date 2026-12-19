@@ -115,9 +115,20 @@
     }
     var current = normalize(window.location.pathname);
     var home = normalize({{ '/' | relative_url | jsonify }});
-    var spyPausedUntil = 0;
+    var navigating = false;
 
+    var publicationsActive = false;
+    function updateYearIndex() {
+      var heading = document.getElementById('publications');
+      var atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1;
+      var reached = heading && (atEnd || heading.getBoundingClientRect().top <= nav.closest('.masthead').offsetHeight + 48);
+      var index = document.getElementById('pub-year-nav');
+      if (index) index.hidden = !publicationsActive || !reached;
+    }
+    window.addEventListener('resize', updateYearIndex);
     function setActiveByHash(hash) {
+      publicationsActive = hash === '#publications';
+      updateYearIndex();
       items.forEach(function(item) {
         var active = normalize(item.pathname) === current &&
           (current !== home || item.hash === hash);
@@ -141,6 +152,15 @@
       requestAnimationFrame(function() { target.style.transition = ''; });
     }
 
+    document.addEventListener('click', function(e) {
+      if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      if (!e.target.closest('.page__content a[href="#publications"]')) return;
+      var link = items.find(function(item) { return item.hash === '#publications'; });
+      if (link) {
+        e.preventDefault();
+        link.click();
+      }
+    });
     highlightActive();
     items.forEach(function(item) {
       item.addEventListener('click', function(e) {
@@ -149,7 +169,7 @@
         if (current !== home || normalize(item.pathname) !== current) return;
         e.preventDefault();
         e.stopImmediatePropagation();
-        spyPausedUntil = Date.now() + 700;
+        navigating = true;
         history.replaceState(null, '', window.location.pathname + window.location.search + item.hash);
         setActiveByHash(item.hash);
         if (item.hash) scrollToSection(item.hash, 'smooth');
@@ -159,20 +179,39 @@
 
     if (current === home) {
       function followHash() {
+        navigating = true;
         highlightActive();
         if (window.location.hash) scrollToSection(window.location.hash, 'auto');
       }
       window.addEventListener('hashchange', followHash);
       if (window.location.hash) window.addEventListener('load', followHash);
 
-      // ScrollSpy: highlight current section while scrolling manually
+      // Near the bottom several anchors can share the same scroll position.
+      // Keep the chosen link active until the visitor scrolls manually.
+      function resumeSpy() {
+        navigating = false;
+      }
+      window.addEventListener('wheel', function(e) {
+        if (e.deltaY && !e.ctrlKey) resumeSpy();
+      }, { passive: true });
+      window.addEventListener('touchmove', resumeSpy, { passive: true });
+      window.addEventListener('pointerdown', function(e) {
+        if (e.clientX >= document.documentElement.clientWidth || e.button === 1) resumeSpy();
+      }, { passive: true });
+      window.addEventListener('keydown', function(e) {
+        if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(e.key)) resumeSpy();
+      });
+
       var sectionLinks = items.filter(function(item) {
         return normalize(item.pathname) === home && item.hash;
       });
       var spyTicking = false;
       function updateScrollSpy() {
         spyTicking = false;
-        if (Date.now() < spyPausedUntil) return;
+        if (navigating) {
+          updateYearIndex();
+          return;
+        }
         var masthead = document.querySelector('.masthead');
         var minOffset = (masthead ? masthead.offsetHeight : 60) + 48;
         var scrollPos = window.scrollY;
@@ -187,7 +226,12 @@
         } else {
           for (var i = 0; i < sectionLinks.length; i++) {
             var el = document.getElementById(sectionLinks[i].hash.slice(1));
-            if (el && el.getBoundingClientRect().top <= threshold) {
+            var boundary = threshold;
+            // Wait for Publications to reach the header, or the end of a short page.
+            if (sectionLinks[i].hash === '#publications' && scrollPos < maxScroll - 1) {
+              boundary = minOffset;
+            }
+            if (el && el.getBoundingClientRect().top <= boundary) {
               activeHash = sectionLinks[i].hash;
             }
           }
