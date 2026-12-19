@@ -876,6 +876,12 @@ html {
 }
 
 /* News scrolling list */
+.entry-date {
+    white-space: nowrap;
+}
+.entry-date em {
+    margin-inline-end: 0.14em;
+}
 .news-list {
     max-height: 160px;
     overflow-y: auto;

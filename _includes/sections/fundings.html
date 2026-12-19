@@ -1,5 +1,5 @@
 <ul>
 {% for item in site.data.fundings %}
-  <li><em>{{ item.date | escape }}</em>: {{ item.text | markdownify | remove: '<p>' | remove: '</p>' | strip }}</li>
+  <li><span class="entry-date"><em>{{ item.date | escape }}</em>:</span> {{ item.text | markdownify | remove: '<p>' | remove: '</p>' | strip }}</li>
 {% endfor %}
 </ul>
